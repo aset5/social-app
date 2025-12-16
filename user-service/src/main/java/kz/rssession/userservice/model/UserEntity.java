@@ -1,22 +1,20 @@
-package kz.rssession.profileservice.model;
+package kz.rssession.userservice.model;
 
 import jakarta.persistence.*;
 import kz.rssession.commons.enums.PreferredContact;
 import kz.rssession.commons.enums.TariffType;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-@Data
+@Getter
+@Setter
+@Entity
+@Builder
+@Table(name = "users")
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-@Entity
-@Table(name = "users")
 public class UserEntity {
 
     @Id
