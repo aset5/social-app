@@ -1,0 +1,4 @@
+CREATE SCHEMA IF NOT EXISTS profile_schema;
+CREATE SCHEMA IF NOT EXISTS post_schema;
+CREATE SCHEMA IF NOT EXISTS storage_schema;
+CREATE SCHEMA IF NOT EXISTS notification_schema;
