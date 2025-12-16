@@ -26,6 +26,7 @@
         <module>post-service</module>
         <module>notification-service</module>
         <module>storage-service</module>
+        <module>user-service</module>
     </modules>
 
     <properties>
