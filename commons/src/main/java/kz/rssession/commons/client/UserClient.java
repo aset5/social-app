@@ -2,6 +2,7 @@ package kz.rssession.commons.client;
 
 import kz.rssession.commons.dto.user.CreateUserRequestDto;
 import kz.rssession.commons.dto.user.UpdateUserRequestDto;
+import kz.rssession.commons.dto.user.UserContactDto;
 import kz.rssession.commons.dto.user.UserResponseDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.HttpStatus;
@@ -19,6 +20,9 @@ public interface UserClient {
 
     @GetMapping("/{userId}")
     UserResponseDto getUserById(@PathVariable UUID userId);
+
+    @GetMapping("/contact/{userId}")
+    UserContactDto getUserContactById(@PathVariable UUID userId); //TODO
 
     @GetMapping
     List<UserResponseDto> getAllUsers();
