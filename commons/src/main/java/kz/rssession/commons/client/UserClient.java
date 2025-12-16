@@ -5,7 +5,6 @@ import kz.rssession.commons.dto.user.UpdateUserRequestDto;
 import kz.rssession.commons.dto.user.UserContactDto;
 import kz.rssession.commons.dto.user.UserResponseDto;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,7 +14,6 @@ import java.util.UUID;
 public interface UserClient {
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
     UserResponseDto createUser(@RequestBody CreateUserRequestDto request);
 
     @GetMapping("/{userId}")
@@ -31,7 +29,6 @@ public interface UserClient {
     UserResponseDto updateUser(@PathVariable UUID userId, @RequestBody UpdateUserRequestDto request);
 
     @DeleteMapping("/{userId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
     void deleteUser(@PathVariable UUID userId);
 }
 
