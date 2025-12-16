@@ -1,6 +1,8 @@
 package kz.rssession.profileservice.model;
 
 import jakarta.persistence.*;
+import kz.rssession.commons.enums.PreferredContact;
+import kz.rssession.commons.enums.TariffType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -41,15 +43,4 @@ public class UserEntity {
 
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
-
-    public enum PreferredContact {
-        EMAIL,
-        SMS,
-        TELEGRAM
-    }
-
-    public enum TariffType {
-        ECONOMY,   // доступ только к сжатым файлам
-        PREMIUM   // доступ к оригинальному качеству
-    }
 }

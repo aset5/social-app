@@ -1,6 +1,7 @@
 package kz.rssession.postservice.entity;
 
 import jakarta.persistence.*;
+import kz.rssession.commons.enums.LikeTargetType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -39,9 +40,4 @@ public class LikeEntity {
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
-
-    public enum LikeTargetType {
-        POST,
-        COMMENT
-    }
 }

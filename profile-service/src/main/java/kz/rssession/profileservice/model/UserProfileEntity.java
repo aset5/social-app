@@ -1,6 +1,7 @@
 package kz.rssession.profileservice.model;
 
 import jakarta.persistence.*;
+import kz.rssession.commons.enums.AccountStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -43,8 +44,4 @@ public class UserProfileEntity {
 
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
-
-    public enum AccountStatus {
-        PUBLIC, PRIVATE
-    }
 }

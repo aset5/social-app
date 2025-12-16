@@ -1,6 +1,7 @@
 package kz.rssession.postservice.entity;
 
 import jakarta.persistence.*;
+import kz.rssession.commons.enums.PostStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -38,11 +39,4 @@ public class PostEntity {
 
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
-
-    public enum PostStatus {
-        DRAFT,     // создан, но ещё не опубликован
-        ACTIVE,    // опубликован и виден пользователям
-        ARCHIVED,  // скрыт, но сохранён
-        DELETED    // логически удалён
-    }
 }
