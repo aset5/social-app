@@ -39,7 +39,6 @@
         <mapstruct.version>1.5.5.Final</mapstruct.version>
         <postgresql.version>42.7.3</postgresql.version>
         <minio.version>8.5.7</minio.version>
-        <flyway.version>10.10.0</flyway.version>
     </properties>
 
     <dependencyManagement>
@@ -87,13 +86,6 @@
                 <groupId>org.projectlombok</groupId>
                 <artifactId>lombok</artifactId>
                 <version>${lombok.version}</version>
-            </dependency>
-
-            <!-- Flyway -->
-            <dependency>
-                <groupId>org.flywaydb</groupId>
-                <artifactId>flyway-database-postgresql</artifactId>
-                <version>${flyway.version}</version>
             </dependency>
 
             <!-- PostgreSQL -->
