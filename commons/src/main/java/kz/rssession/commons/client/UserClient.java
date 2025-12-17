@@ -2,7 +2,6 @@ package kz.rssession.commons.client;
 
 import kz.rssession.commons.dto.user.CreateUserRequestDto;
 import kz.rssession.commons.dto.user.UpdateUserRequestDto;
-import kz.rssession.commons.dto.user.UserContactDto;
 import kz.rssession.commons.dto.user.UserResponseDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
@@ -12,9 +11,9 @@ import java.util.UUID;
 
 @FeignClient(
         name = "user-service",
+        url = "http://localhost:8081",
         path = "/api/users"
 )
-
 public interface UserClient {
 
     @PostMapping
@@ -22,9 +21,6 @@ public interface UserClient {
 
     @GetMapping("/{userId}")
     UserResponseDto getUserById(@PathVariable UUID userId);
-
-    @GetMapping("/contact/{userId}")
-    UserContactDto getUserContactById(@PathVariable UUID userId); //TODO
 
     @GetMapping
     List<UserResponseDto> getAllUsers();
@@ -35,4 +31,3 @@ public interface UserClient {
     @DeleteMapping("/{userId}")
     void deleteUser(@PathVariable UUID userId);
 }
-

@@ -3,6 +3,8 @@ package kz.rssession.userservice.service;
 import kz.rssession.commons.dto.user.CreateUserRequestDto;
 import kz.rssession.commons.dto.user.UpdateUserRequestDto;
 import kz.rssession.commons.dto.user.UserResponseDto;
+import kz.rssession.commons.enums.PreferredContact;
+import kz.rssession.commons.enums.TariffType;
 import kz.rssession.userservice.mapper.UserMapper;
 import kz.rssession.userservice.model.UserEntity;
 import kz.rssession.userservice.repository.UserRepository;
@@ -34,6 +36,15 @@ public class UserServiceImpl implements UserService {
         UserEntity user = userMapper.toEntity(request);
         user.setId(UUID.randomUUID());
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+
+        if (user.getPreferredContact() == null) {
+            user.setPreferredContact(PreferredContact.EMAIL);
+        }
+
+        if (user.getTariffType() == null) {
+            user.setTariffType(TariffType.ECONOMY);
+        }
+
         user.setCreatedAt(LocalDateTime.now());
         user.setUpdatedAt(LocalDateTime.now());
 

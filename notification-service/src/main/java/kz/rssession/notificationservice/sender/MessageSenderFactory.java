@@ -12,11 +12,12 @@ public class MessageSenderFactory {
     private final SmsSender smsSender;
     private final TelegramSender telegramSender;
 
-    public MessageSender getSender(PreferredContact contact) {
+    public MessageSender getSecondarySender(PreferredContact contact) {
         return switch (contact) {
             case EMAIL -> emailSender;
             case SMS -> smsSender;
             case TELEGRAM -> telegramSender;
+            default -> null;
         };
     }
 }
