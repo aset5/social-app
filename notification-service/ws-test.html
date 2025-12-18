@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>WS Test</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+</head>
+<body>
+
+<h2>WebSocket Test</h2>
+<button onclick="connect()">Connect</button>
+
+<pre id="log"></pre>
+
+<script>
+    let stompClient = null;
+
+    const USER_ID = ""; // UUID пользователя
+
+    function log(msg) {
+        document.getElementById("log").textContent += msg + "\n";
+    }
+
+    function connect() {
+        const socket = new SockJS("http://localhost:8084/ws");
+        stompClient = Stomp.over(socket);
+
+        stompClient.connect({}, function () {
+            log("✅ Connected");
+
+            stompClient.subscribe(
+                "/user/" + USER_ID + "/queue/notifications",
+                function (message) {
+                    log("📩 Notification: " + message.body);
+                }
+            );
+        });
+    }
+</script>
+
+</body>
+</html>

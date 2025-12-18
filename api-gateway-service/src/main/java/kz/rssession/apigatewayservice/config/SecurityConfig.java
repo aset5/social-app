@@ -1,6 +1,5 @@
 package kz.rssession.apigatewayservice.config;
 
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -33,22 +32,16 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-@Slf4j
 @Configuration
 @EnableWebFluxSecurity
 public class SecurityConfig {
 
-    @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}")
-    private String issuerUri;
+    @Value("${spring.security.oauth2.resourceserver.jwt.jwk-set-uri}")
+    private String jwkSetUri;
 
-    /**
-     * Первый фильтр для публичных путей - БЕЗ OAuth2 Resource Server
-     * Этот фильтр обрабатывает только публичные пути и не требует аутентификации
-     */
     @Bean
     @Order(1)
     public SecurityWebFilterChain publicSecurityWebFilterChain(ServerHttpSecurity http) {
-        log.info("Configuring public security filter chain (no OAuth2)");
 
         return http
                 .securityMatcher(exchange -> {
@@ -56,43 +49,24 @@ public class SecurityConfig {
                     boolean isPublic = path.startsWith("/actuator") ||
                             path.startsWith("/api/users") ||
                             path.startsWith("/api/auth");
-
-                    if (isPublic) {
-                        log.info("Public path matched: {} - using public security filter chain", path);
-                    }
-
                     return isPublic ? ServerWebExchangeMatcher.MatchResult.match()
                             : ServerWebExchangeMatcher.MatchResult.notMatch();
                 })
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .authorizeExchange(exchanges -> {
-                    log.info("Public security filter chain: all exchanges permitted");
-                    exchanges.anyExchange().permitAll();
-                })
+                .authorizeExchange(exchanges -> exchanges.anyExchange().permitAll())
                 .build();
     }
 
-    /**
-     * Второй фильтр для защищенных путей - С OAuth2 Resource Server
-     * Этот фильтр обрабатывает только защищенные пути и требует JWT токен
-     */
     @Bean
     @Order(2)
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
-        log.info("Configuring security filter chain for gateway service");
-
         return http
                 .securityMatcher(exchange -> {
                     String path = exchange.getRequest().getURI().getPath();
                     boolean isPublic = path.startsWith("/actuator") ||
                             path.startsWith("/api/users") ||
                             path.startsWith("/api/auth");
-
-                    if (!isPublic) {
-                        log.info("Protected path matched: {} - using secured security filter chain", path);
-                    }
-
                     return !isPublic ? ServerWebExchangeMatcher.MatchResult.match()
                             : ServerWebExchangeMatcher.MatchResult.notMatch();
                 })
@@ -116,14 +90,11 @@ public class SecurityConfig {
 
     @Bean
     public ReactiveJwtDecoder jwtDecoder() {
-        log.info("Configuring JWT decoder for issuer: {}", issuerUri);
-        return NimbusReactiveJwtDecoder.withIssuerLocation(issuerUri).build();
+        return NimbusReactiveJwtDecoder.withJwkSetUri(jwkSetUri).build();
     }
 
     @Bean
     public Converter<Jwt, Mono<AbstractAuthenticationToken>> jwtAuthenticationConverter() {
-        log.info("Configuring JWT authentication converter with role mapping");
-
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(jwt -> {
             Set<GrantedAuthority> authorities = new HashSet<>();
@@ -173,14 +144,9 @@ public class SecurityConfig {
                 }
 
                 if (authorities.isEmpty()) {
-                    log.debug("No roles found in JWT token for user: {}, adding ROLE_USER", jwt.getSubject());
                     authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
                 }
-
-                log.debug("Extracted authorities for user {}: {}", jwt.getSubject(), authorities);
-
             } catch (Exception e) {
-                log.error("Error extracting authorities from JWT token", e);
                 authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
             }
 
@@ -206,9 +172,6 @@ public class SecurityConfig {
         };
     }
 
-    /**
-     * Обработчик ошибок доступа - возвращает 403 Forbidden
-     */
     @Bean
     public ServerAccessDeniedHandler accessDeniedHandler() {
         return (exchange, ex) -> {
@@ -227,8 +190,6 @@ public class SecurityConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
-        log.info("Configuring CORS for gateway service");
-
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(List.of("*"));

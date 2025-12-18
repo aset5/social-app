@@ -17,3 +17,4 @@ public class UserFollowStatsDto {
     private long followersCount;
     private long followingCount;
 }
+
