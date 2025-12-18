@@ -1,5 +1,7 @@
 package kz.rssession.userservice.service.impl;
 
+import kz.rssession.commons.client.ProfileClient;
+import kz.rssession.commons.dto.profile.CreateProfileRequestDto;
 import kz.rssession.commons.dto.user.*;
 import kz.rssession.commons.enums.PreferredContact;
 import kz.rssession.commons.enums.TariffType;
@@ -27,14 +29,17 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final KeycloakService keycloakService;
+    private final ProfileClient profileClient;
 
     @Autowired
     public UserServiceImpl(final UserRepository userRepository,
                            final UserMapper userMapper,
-                           final KeycloakService keycloakService) {
+                           final KeycloakService keycloakService,
+                           final ProfileClient profileClient) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.keycloakService = keycloakService;
+        this.profileClient = profileClient;
     }
 
     @Override
@@ -74,6 +79,19 @@ public class UserServiceImpl implements UserService {
 
             UserEntity savedUser = userRepository.save(user);
             log.info("User successfully created in database with ID: {}", savedUser.getId());
+
+            try {
+                CreateProfileRequestDto profileRequest = CreateProfileRequestDto.builder()
+                        .userId(savedUser.getId())
+                        .username(request.getEmail().split("@")[0])
+                        .name("")
+                        .bio("")
+                        .build();
+                profileClient.createProfile(profileRequest);
+                log.info("Profile created for user ID: {}", savedUser.getId());
+            } catch (Exception profileEx) {
+                log.warn("Failed to create profile for user ID: {}. Profile can be created later.", savedUser.getId());
+            }
 
             return userMapper.toDto(savedUser);
         } catch (Exception e) {
@@ -220,6 +238,13 @@ public class UserServiceImpl implements UserService {
         } catch (Exception e) {
             log.error("Failed to delete user from Keycloak with ID: {}. Continuing with database deletion.",
                     userId, e);
+        }
+
+        try {
+            profileClient.deleteProfile(userId);
+            log.info("Profile deleted for user ID: {}", userId);
+        } catch (Exception e) {
+            log.warn("Failed to delete profile for user ID: {}", userId);
         }
 
         log.info("Deleting user from database with ID: {}", userId);

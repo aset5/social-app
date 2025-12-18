@@ -4,7 +4,10 @@ import kz.rssession.commons.dto.user.FollowRequestDto;
 import kz.rssession.commons.dto.user.FollowResponseDto;
 import kz.rssession.commons.dto.user.FollowStatusDto;
 import kz.rssession.commons.dto.user.UserFollowStatsDto;
+import kz.rssession.commons.enums.NotificationType;
+import kz.rssession.commons.event.NotificationEvent;
 import kz.rssession.userservice.model.FollowRelationship;
+import kz.rssession.userservice.publisher.NotificationEventPublisher;
 import kz.rssession.userservice.repository.FollowRepository;
 import kz.rssession.userservice.repository.UserRepository;
 import kz.rssession.userservice.service.FollowService;
@@ -13,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,6 +28,7 @@ public class FollowServiceImpl implements FollowService {
 
     private final FollowRepository followRepository;
     private final UserRepository userRepository;
+    private final NotificationEventPublisher notificationPublisher;
 
     @Override
     public FollowResponseDto followUser(UUID followerId, FollowRequestDto request) {
@@ -52,6 +57,15 @@ public class FollowServiceImpl implements FollowService {
 
         FollowRelationship saved = followRepository.save(followRelationship);
         log.info("User {} successfully followed user {}", followerId, request.getFollowingId());
+
+        NotificationEvent event = NotificationEvent.builder()
+                .recipientUserId(request.getFollowingId())
+                .senderUserId(followerId)
+                .type(NotificationType.NEW_FOLLOWER)
+                .targetId(followerId)
+                .createdAt(LocalDateTime.now())
+                .build();
+        notificationPublisher.publish(event);
 
         return FollowResponseDto.builder()
                 .id(saved.getId())

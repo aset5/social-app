@@ -34,22 +34,22 @@ spring:
           issuer-uri: http://localhost:9090/realms/social-realm
 
 server:
-  port: 8085
+  port: 8081
 
 keycloak:
   server-url: http://localhost:9090
   realm: social-realm
   client-id: social-clients
-  client-secret: cvt6WRGCpfOvFHrOSEa3pFx3Cbs0GCn5
+  client-secret: F5ynK6CrDszR6x3UmeFppXNkbYFdeyny
 
 services:
   user:
-    url: http://localhost:8085
-  profile:
     url: http://localhost:8081
-  post:
+  profile:
     url: http://localhost:8082
+  post:
+    url: http://localhost:8083
   notification:
     url: http://localhost:8084
   storage:
-    url: http://localhost:8083
+    url: http://localhost:8085
