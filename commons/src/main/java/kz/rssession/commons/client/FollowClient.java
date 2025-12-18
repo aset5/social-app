@@ -12,7 +12,7 @@ import java.util.UUID;
 
 @FeignClient(
         name = "user-service",
-        url = "http://localhost:8085",
+        url = "${services.user.url:http://localhost:8085}",
         path = "/api/users/follows"
 )
 public interface FollowClient {

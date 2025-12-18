@@ -28,6 +28,11 @@ public class SecurityConfig {
                             .requestMatchers("/api/auth/**").permitAll()
                             .requestMatchers("/actuator/**").permitAll()
 
+                            .requestMatchers("/api/users/follows/followers/**").permitAll()
+                            .requestMatchers("/api/users/follows/following/**").permitAll()
+                            .requestMatchers("/api/users/follows/stats/**").permitAll()
+                            .requestMatchers("/api/users/follows/mutual/**").permitAll()
+
                             .requestMatchers("/api/users/follows/**").authenticated()
                             .anyRequest().authenticated();
                 })
