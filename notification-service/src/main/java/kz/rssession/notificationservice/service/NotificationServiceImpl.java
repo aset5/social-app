@@ -38,7 +38,9 @@ public class NotificationServiceImpl implements NotificationService {
     private String buildMessage(NotificationEvent event) {
         return switch (event.getType()) {
             case POST_LIKED -> "Ваш пост получил новый лайк";
+            case COMMENT_LIKED -> "Ваш комментарий получил новый лайк";
             case COMMENT_ADDED -> "Новый комментарий к вашему посту";
+            case NEW_FOLLOWER -> "У вас новый подписчик";
         };
     }
 }

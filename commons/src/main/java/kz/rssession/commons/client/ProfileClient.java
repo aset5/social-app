@@ -1,15 +1,11 @@
 package kz.rssession.commons.client;
 
-import kz.rssession.commons.dto.user.CreateProfileRequestDto;
-import kz.rssession.commons.dto.user.UserProfileDto;
+import kz.rssession.commons.dto.profile.CreateProfileRequestDto;
+import kz.rssession.commons.dto.profile.ProfileResponseDto;
+import kz.rssession.commons.dto.profile.UpdateProfileRequestDto;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @FeignClient(
@@ -20,12 +16,21 @@ import java.util.UUID;
 public interface ProfileClient {
 
     @PostMapping
-    UserProfileDto createProfile(@RequestBody CreateProfileRequestDto request);
+    ProfileResponseDto createProfile(@RequestBody CreateProfileRequestDto request);
+
+    @GetMapping("/{profileId}")
+    ProfileResponseDto getProfileById(@PathVariable UUID profileId);
 
     @GetMapping("/user/{userId}")
-    UserProfileDto getProfileByUserId(@PathVariable UUID userId);
+    ProfileResponseDto getProfileByUserId(@PathVariable UUID userId);
 
-    @GetMapping("/users")
-    List<UserProfileDto> getProfilesByUserIds(@RequestParam("userIds") List<UUID> userIds);
+    @GetMapping("/username/{username}")
+    ProfileResponseDto getProfileByUsername(@PathVariable String username);
+
+    @PutMapping("/user/{userId}")
+    ProfileResponseDto updateProfile(@PathVariable UUID userId, @RequestBody UpdateProfileRequestDto request);
+
+    @DeleteMapping("/user/{userId}")
+    void deleteProfile(@PathVariable UUID userId);
 }
 

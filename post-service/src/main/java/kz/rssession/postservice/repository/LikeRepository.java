@@ -1,6 +1,6 @@
 package kz.rssession.postservice.repository;
 
-import io.lettuce.core.dynamic.annotation.Param;
+import org.springframework.data.repository.query.Param;
 import kz.rssession.commons.enums.LikeTargetType;
 import kz.rssession.postservice.entity.LikeEntity;
 import org.springframework.data.jpa.repository.JpaRepository;

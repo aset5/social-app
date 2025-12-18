@@ -1,24 +1,27 @@
 package kz.rssession.postservice.service;
 
+import kz.rssession.commons.client.StorageClient;
 import kz.rssession.commons.dto.post.CreatePostRequestDto;
 import kz.rssession.commons.dto.post.PostResponseDto;
 import kz.rssession.commons.dto.post.PostWithStatsResponseDto;
 import kz.rssession.commons.enums.LikeTargetType;
 import kz.rssession.commons.enums.PostStatus;
-import kz.rssession.postservice.entity.LikeEntity;
 import kz.rssession.postservice.entity.PostEntity;
 import kz.rssession.postservice.repository.CommentRepository;
 import kz.rssession.postservice.repository.LikeRepository;
 import kz.rssession.postservice.repository.PostMediaRepository;
 import kz.rssession.postservice.repository.PostRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PostServiceImpl implements PostService {
@@ -27,10 +30,23 @@ public class PostServiceImpl implements PostService {
     private final PostMediaRepository postMediaRepository;
     private final LikeRepository likeRepository;
     private final CommentRepository commentRepository;
+    private final StorageClient storageClient;
 
     @Override
     @Transactional
     public PostResponseDto createPost(UUID authorId, CreatePostRequestDto request) {
+
+        List<UUID> validFileIds = new ArrayList<>();
+        if (request.getMediaFileIds() != null) {
+            for (UUID fileId : request.getMediaFileIds()) {
+                try {
+                    storageClient.getFileById(fileId);
+                    validFileIds.add(fileId);
+                } catch (Exception e) {
+                    log.warn("File with id {} not found, skipping", fileId);
+                }
+            }
+        }
 
         PostEntity post = PostEntity.builder()
                 .id(UUID.randomUUID())
@@ -44,13 +60,9 @@ public class PostServiceImpl implements PostService {
 
         postRepository.save(post);
 
-        if (request.getMediaFileIds() != null) {
-            request.getMediaFileIds().forEach(fileId ->
-                    postMediaRepository.save(post.getId(), fileId)
-            );
-        }
+        validFileIds.forEach(fileId -> postMediaRepository.save(post.getId(), fileId));
 
-        return mapToPostResponse(post, request.getMediaFileIds());
+        return mapToPostResponse(post, validFileIds);
     }
 
     @Override

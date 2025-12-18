@@ -1,26 +1,23 @@
 package kz.rssession.profileservice.service;
 
-import kz.rssession.commons.dto.user.*;
+import kz.rssession.commons.dto.profile.CreateProfileRequestDto;
+import kz.rssession.commons.dto.profile.ProfileResponseDto;
+import kz.rssession.commons.dto.profile.UpdateProfileRequestDto;
 
-import java.util.List;
 import java.util.UUID;
 
 public interface ProfileService {
 
-    UserProfileDto createProfile(CreateProfileRequestDto request);
+    ProfileResponseDto createProfile(CreateProfileRequestDto request);
 
-    ProfileDto getProfile(UUID currentUserId, UUID targetUserId);
+    ProfileResponseDto getProfileById(UUID profileId);
 
-    UserProfileDto getProfileByUserId(UUID userId);
+    ProfileResponseDto getProfileByUserId(UUID userId);
 
-    List<UserProfileDto> getProfilesByUserIds(List<UUID> userIds);
+    ProfileResponseDto getProfileByUsername(String username);
 
-    List<UserProfileListItemDto> getFollowers(UUID currentUserId, UUID userId);
+    ProfileResponseDto updateProfile(UUID userId, UpdateProfileRequestDto request);
 
-    List<UserProfileListItemDto> getFollowing(UUID currentUserId, UUID userId);
-
-    List<UserProfileListItemDto> getMutualFollows(UUID currentUserId, UUID userId);
-
-    List<UserRecommendationDto> getRecommendations(UUID currentUserId, int limit);
+    void deleteProfile(UUID userId);
 }
 

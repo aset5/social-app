@@ -1,6 +1,7 @@
 package kz.rssession.userservice.service.impl;
 
 import kz.rssession.commons.client.ProfileClient;
+import kz.rssession.commons.dto.profile.CreateProfileRequestDto;
 import kz.rssession.commons.dto.user.*;
 import kz.rssession.commons.enums.PreferredContact;
 import kz.rssession.commons.enums.TariffType;
@@ -80,26 +81,16 @@ public class UserServiceImpl implements UserService {
             log.info("User successfully created in database with ID: {}", savedUser.getId());
 
             try {
-                log.info("Creating profile for user {}", savedUser.getId());
-                String username = generateUniqueUsername(savedUser.getEmail(), savedUser.getId());
-                String defaultName = savedUser.getEmail().split("@")[0];
-                if (defaultName.length() > 0) {
-                    defaultName = defaultName.substring(0, 1).toUpperCase() + 
-                                 (defaultName.length() > 1 ? defaultName.substring(1) : "");
-                }
-                
                 CreateProfileRequestDto profileRequest = CreateProfileRequestDto.builder()
                         .userId(savedUser.getId())
-                        .username(username)
-                        .name(defaultName)
-                        .bio("Welcome to my profile!")
+                        .username(request.getEmail().split("@")[0])
+                        .name("")
+                        .bio("")
                         .build();
-                
                 profileClient.createProfile(profileRequest);
-                log.info("Profile successfully created for user {} with username {}", savedUser.getId(), username);
-            } catch (Exception profileException) {
-                log.error("Failed to create profile for user {}. User created but profile creation failed: {}",
-                        savedUser.getId(), profileException.getMessage(), profileException);
+                log.info("Profile created for user ID: {}", savedUser.getId());
+            } catch (Exception profileEx) {
+                log.warn("Failed to create profile for user ID: {}. Profile can be created later.", savedUser.getId());
             }
 
             return userMapper.toDto(savedUser);
@@ -249,32 +240,16 @@ public class UserServiceImpl implements UserService {
                     userId, e);
         }
 
+        try {
+            profileClient.deleteProfile(userId);
+            log.info("Profile deleted for user ID: {}", userId);
+        } catch (Exception e) {
+            log.warn("Failed to delete profile for user ID: {}", userId);
+        }
+
         log.info("Deleting user from database with ID: {}", userId);
         userRepository.deleteById(userId);
         log.info("User successfully deleted from database with ID: {}", userId);
-    }
-
-    /**
-     * Generate unique username from email address
-     * Takes the part before @ and adds UUID-based suffix to ensure uniqueness
-     */
-    private String generateUniqueUsername(String email, UUID userId) {
-        String baseUsername = email.split("@")[0].toLowerCase()
-                .replaceAll("[^a-z0-9]", ""); // Remove special characters
-        
-        // Ensure username is at least 3 characters
-        if (baseUsername.length() < 3) {
-            baseUsername = baseUsername + "user";
-        }
-        
-        // Limit to 25 characters to leave room for suffix
-        if (baseUsername.length() > 25) {
-            baseUsername = baseUsername.substring(0, 25);
-        }
-        
-        // Use first 8 characters of userId UUID to ensure uniqueness
-        String uuidSuffix = userId.toString().replace("-", "").substring(0, 8);
-        return baseUsername + uuidSuffix;
     }
 }
 
