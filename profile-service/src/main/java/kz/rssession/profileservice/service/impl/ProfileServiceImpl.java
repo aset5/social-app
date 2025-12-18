@@ -11,6 +11,7 @@ import kz.rssession.commons.enums.AccountStatus;
 import kz.rssession.profileservice.mapper.ProfileMapper;
 import kz.rssession.profileservice.model.UserProfileEntity;
 import kz.rssession.profileservice.repository.UserProfileRepository;
+import kz.rssession.profileservice.service.ProfileCacheService;
 import kz.rssession.profileservice.service.ProfileService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +30,7 @@ public class ProfileServiceImpl implements ProfileService {
     private final UserProfileRepository profileRepository;
     private final ProfileMapper profileMapper;
     private final FollowClient followClient;
+    private final ProfileCacheService profileCacheService;
 
     @Override
     @Transactional
@@ -65,7 +67,11 @@ public class ProfileServiceImpl implements ProfileService {
         UserProfileEntity savedProfile = profileRepository.save(profileEntity);
         log.info("Profile successfully created for user {} with profile ID {}", request.getUserId(), savedProfile.getId());
 
-        return profileMapper.toDto(savedProfile);
+        UserProfileDto profileDto = profileMapper.toDto(savedProfile);
+        // Cache the new profile
+        profileCacheService.cacheProfileByUserId(request.getUserId(), profileDto);
+
+        return profileDto;
     }
 
     @Override
@@ -123,17 +129,46 @@ public class ProfileServiceImpl implements ProfileService {
     @Transactional(readOnly = true)
     public UserProfileDto getProfileByUserId(UUID userId) {
         log.info("Retrieving profile for user {}", userId);
+        
+        UserProfileDto cachedProfile = profileCacheService.getCachedProfileByUserId(userId);
+        if (cachedProfile != null) {
+            return cachedProfile;
+        }
+        
         UserProfileEntity profileEntity = profileRepository.findByUserId(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Profile for user " + userId + " not found"));
-        return profileMapper.toDto(profileEntity);
+        UserProfileDto profileDto = profileMapper.toDto(profileEntity);
+        
+        profileCacheService.cacheProfileByUserId(userId, profileDto);
+        
+        return profileDto;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<UserProfileDto> getProfilesByUserIds(List<UUID> userIds) {
         log.info("Retrieving profiles for {} users", userIds.size());
-        List<UserProfileEntity> profiles = profileRepository.findByUserIdIn(userIds);
-        return profileMapper.toDtoList(profiles);
+        
+        Map<UUID, UserProfileDto> cachedProfiles = profileCacheService.getCachedProfilesByUserIds(userIds);
+        
+        List<UUID> missingUserIds = userIds.stream()
+                .filter(userId -> !cachedProfiles.containsKey(userId))
+                .toList();
+        
+        List<UserProfileDto> result = new ArrayList<>(cachedProfiles.values());
+        
+        if (!missingUserIds.isEmpty()) {
+            List<UserProfileEntity> profiles = profileRepository.findByUserIdIn(missingUserIds);
+            List<UserProfileDto> fetchedProfiles = profileMapper.toDtoList(profiles);
+            
+            Map<UUID, UserProfileDto> profilesToCache = fetchedProfiles.stream()
+                    .collect(Collectors.toMap(UserProfileDto::getUserId, Function.identity()));
+            profileCacheService.cacheProfilesBatch(profilesToCache);
+            
+            result.addAll(fetchedProfiles);
+        }
+        
+        return result;
     }
 
     @Override

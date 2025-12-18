@@ -32,6 +32,15 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: http://localhost:9090/realms/social-realm
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000ms
+  cache:
+    type: redis
+    redis:
+      time-to-live: 43200000
 
 server:
   port: 8081
@@ -40,7 +49,7 @@ keycloak:
   server-url: http://localhost:9090
   realm: social-realm
   client-id: social-clients
-  client-secret: F5ynK6CrDszR6x3UmeFppXNkbYFdeyny
+  client-secret: cvt6WRGCpfOvFHrOSEa3pFx3Cbs0GCn5
 
 services:
   user:

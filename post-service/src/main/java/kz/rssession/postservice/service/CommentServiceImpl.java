@@ -23,6 +23,7 @@ public class CommentServiceImpl implements CommentService {
     private final CommentRepository commentRepository;
     private final PostRepository postRepository;
     private final NotificationEventPublisher notificationPublisher;
+    private final PostStatsCacheService postStatsCacheService;
 
     @Override
     @Transactional
@@ -38,6 +39,9 @@ public class CommentServiceImpl implements CommentService {
                 .build();
 
         commentRepository.save(comment);
+
+        // Update cache
+        postStatsCacheService.incrementCommentsCount(request.getPostId());
 
         postRepository.findById(request.getPostId()).ifPresent(post -> {
             if (!post.getAuthorId().equals(authorId)) {

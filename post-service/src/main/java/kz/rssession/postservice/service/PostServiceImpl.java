@@ -31,6 +31,7 @@ public class PostServiceImpl implements PostService {
     private final LikeRepository likeRepository;
     private final CommentRepository commentRepository;
     private final StorageClient storageClient;
+    private final PostStatsCacheService postStatsCacheService;
 
     @Override
     @Transactional
@@ -71,12 +72,24 @@ public class PostServiceImpl implements PostService {
         PostEntity post = postRepository.findById(postId)
                 .orElseThrow(() -> new RuntimeException("Post not found"));
 
-        long likes = likeRepository.countByContent(
-                postId,
-                LikeTargetType.POST
-        );
+        // Try to get from cache first
+        Long cachedLikes = postStatsCacheService.getCachedLikesCount(postId);
+        Long cachedComments = postStatsCacheService.getCachedCommentsCount(postId);
 
-        long comments = commentRepository.countByPostId(postId);
+        long likes;
+        long comments;
+
+        if (cachedLikes != null && cachedComments != null) {
+            // Use cached values
+            likes = cachedLikes;
+            comments = cachedComments;
+            log.debug("Using cached stats for post {}", postId);
+        } else {
+            // Fetch from database and cache
+            likes = likeRepository.countByContent(postId, LikeTargetType.POST);
+            comments = commentRepository.countByPostId(postId);
+            postStatsCacheService.cachePostStats(postId, likes, comments);
+        }
 
         return mapToPostWithStats(post, likes, comments);
     }
@@ -86,13 +99,21 @@ public class PostServiceImpl implements PostService {
 
         return postRepository.findByAuthorId(userId).stream()
                 .map(post -> {
+                    // Try to get from cache first
+                    Long cachedLikes = postStatsCacheService.getCachedLikesCount(post.getId());
+                    Long cachedComments = postStatsCacheService.getCachedCommentsCount(post.getId());
 
-                    long likes = likeRepository.countByContent(
-                            post.getId(),
-                            LikeTargetType.POST
-                    );
+                    long likes;
+                    long comments;
 
-                    long comments = commentRepository.countByPostId(post.getId());
+                    if (cachedLikes != null && cachedComments != null) {
+                        likes = cachedLikes;
+                        comments = cachedComments;
+                    } else {
+                        likes = likeRepository.countByContent(post.getId(), LikeTargetType.POST);
+                        comments = commentRepository.countByPostId(post.getId());
+                        postStatsCacheService.cachePostStats(post.getId(), likes, comments);
+                    }
 
                     return mapToPostWithStats(post, likes, comments);
                 })
@@ -115,6 +136,9 @@ public class PostServiceImpl implements PostService {
         PostEntity post = getPostOwnedByUser(userId, postId);
         post.setPostStatus(PostStatus.DELETED);
         post.setUpdatedAt(LocalDateTime.now());
+        
+        // Invalidate cache
+        postStatsCacheService.invalidatePostStats(postId);
     }
 
     private PostEntity getPostOwnedByUser(UUID userId, UUID postId) {

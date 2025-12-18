@@ -30,7 +30,7 @@ public class GatewayConfig {
                         .uri("http://localhost:8082"))
                 
                 .route("post-service", r -> r
-                        .path("/api/posts/**", "/api/comments/**", "/api/likes/**")
+                        .path("/api/posts/**", "/api/comments/**", "/api/likes/**", "/api/posts")
                         .uri("http://localhost:8083"))
                 
                 .route("storage-service", r -> r

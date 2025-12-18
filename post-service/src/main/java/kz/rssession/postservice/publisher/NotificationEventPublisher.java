@@ -15,10 +15,7 @@ public class NotificationEventPublisher {
     private final RabbitTemplate rabbitTemplate;
 
     public void publish(NotificationEvent event) {
-        rabbitTemplate.convertAndSend(
-                EXCHANGE,
-                ROUTING_KEY,
-                event
-        );
+        System.out.println("PUBLISH EVENT → " + event);
+        rabbitTemplate.convertAndSend(EXCHANGE, ROUTING_KEY, event);
     }
 }

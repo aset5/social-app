@@ -24,6 +24,7 @@ public class LikeServiceImpl implements LikeService {
     private final PostRepository postRepository;
     private final CommentRepository commentRepository;
     private final NotificationEventPublisher notificationPublisher;
+    private final PostStatsCacheService postStatsCacheService;
 
     @Override
     @Transactional
@@ -46,6 +47,11 @@ public class LikeServiceImpl implements LikeService {
                 .build();
 
         likeRepository.save(like);
+
+        // Update cache
+        if (request.getContentType() == LikeTargetType.POST) {
+            postStatsCacheService.incrementLikesCount(request.getContentId(), userId);
+        }
 
         if (request.getContentType() == LikeTargetType.POST) {
             postRepository.findById(request.getContentId()).ifPresent(post -> {
@@ -87,5 +93,10 @@ public class LikeServiceImpl implements LikeService {
                 request.getContentId(),
                 request.getContentType()
         );
+
+        // Update cache
+        if (request.getContentType() == LikeTargetType.POST) {
+            postStatsCacheService.decrementLikesCount(request.getContentId(), userId);
+        }
     }
 }

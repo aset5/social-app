@@ -10,6 +10,7 @@ import kz.rssession.userservice.model.FollowRelationship;
 import kz.rssession.userservice.publisher.NotificationEventPublisher;
 import kz.rssession.userservice.repository.FollowRepository;
 import kz.rssession.userservice.repository.UserRepository;
+import kz.rssession.userservice.service.FollowCacheService;
 import kz.rssession.userservice.service.FollowService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,6 +30,7 @@ public class FollowServiceImpl implements FollowService {
     private final FollowRepository followRepository;
     private final UserRepository userRepository;
     private final NotificationEventPublisher notificationPublisher;
+    private final FollowCacheService followCacheService;
 
     @Override
     public FollowResponseDto followUser(UUID followerId, FollowRequestDto request) {
@@ -57,6 +59,9 @@ public class FollowServiceImpl implements FollowService {
 
         FollowRelationship saved = followRepository.save(followRelationship);
         log.info("User {} successfully followed user {}", followerId, request.getFollowingId());
+
+        // Update cache
+        followCacheService.cacheFollowRelationship(followerId, request.getFollowingId());
 
         NotificationEvent event = NotificationEvent.builder()
                 .recipientUserId(request.getFollowingId())
@@ -90,13 +95,36 @@ public class FollowServiceImpl implements FollowService {
 
         followRepository.delete(relationship);
         log.info("User {} successfully unfollowed user {}", followerId, followingId);
+
+        // Update cache
+        followCacheService.removeFollowRelationship(followerId, followingId);
     }
 
     @Override
     @Transactional(readOnly = true)
     public FollowStatusDto getFollowStatus(UUID currentUserId, UUID targetUserId) {
-        boolean isFollowing = followRepository.existsByFollowerIdAndFollowingId(currentUserId, targetUserId);
-        boolean isFollowedBy = followRepository.existsByFollowerIdAndFollowingId(targetUserId, currentUserId);
+        // Try cache first
+        Boolean cachedIsFollowing = followCacheService.isCachedFollowing(currentUserId, targetUserId);
+        Boolean cachedIsFollowedBy = followCacheService.isCachedFollowing(targetUserId, currentUserId);
+
+        boolean isFollowing;
+        boolean isFollowedBy;
+
+        if (cachedIsFollowing != null && cachedIsFollowedBy != null) {
+            isFollowing = cachedIsFollowing;
+            isFollowedBy = cachedIsFollowedBy;
+        } else {
+            isFollowing = followRepository.existsByFollowerIdAndFollowingId(currentUserId, targetUserId);
+            isFollowedBy = followRepository.existsByFollowerIdAndFollowingId(targetUserId, currentUserId);
+            // Cache the results
+            if (isFollowing) {
+                followCacheService.cacheFollowRelationship(currentUserId, targetUserId);
+            }
+            if (isFollowedBy) {
+                followCacheService.cacheFollowRelationship(targetUserId, currentUserId);
+            }
+        }
+
         boolean isMutualFollow = isFollowing && isFollowedBy;
 
         return FollowStatusDto.builder()
@@ -111,14 +139,30 @@ public class FollowServiceImpl implements FollowService {
     @Transactional(readOnly = true)
     public List<UUID> getFollowers(UUID userId) {
         log.info("Retrieving followers for user {}", userId);
-        return followRepository.findFollowerIdsByFollowingId(userId);
+        
+        List<UUID> cachedFollowers = followCacheService.getCachedFollowers(userId);
+        if (cachedFollowers != null) {
+            return cachedFollowers;
+        }
+        
+        List<UUID> followers = followRepository.findFollowerIdsByFollowingId(userId);
+        followCacheService.cacheFollowers(userId, followers);
+        return followers;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<UUID> getFollowing(UUID userId) {
         log.info("Retrieving following list for user {}", userId);
-        return followRepository.findFollowingIdsByFollowerId(userId);
+        
+        List<UUID> cachedFollowing = followCacheService.getCachedFollowing(userId);
+        if (cachedFollowing != null) {
+            return cachedFollowing;
+        }
+        
+        List<UUID> following = followRepository.findFollowingIdsByFollowerId(userId);
+        followCacheService.cacheFollowing(userId, following);
+        return following;
     }
 
     @Override
@@ -131,8 +175,20 @@ public class FollowServiceImpl implements FollowService {
     @Override
     @Transactional(readOnly = true)
     public UserFollowStatsDto getFollowStats(UUID userId) {
-        long followersCount = followRepository.countFollowersByUserId(userId);
-        long followingCount = followRepository.countFollowingByUserId(userId);
+        Long cachedFollowersCount = followCacheService.getCachedFollowersCount(userId);
+        Long cachedFollowingCount = followCacheService.getCachedFollowingCount(userId);
+
+        long followersCount;
+        long followingCount;
+
+        if (cachedFollowersCount != null && cachedFollowingCount != null) {
+            followersCount = cachedFollowersCount;
+            followingCount = cachedFollowingCount;
+        } else {
+            followersCount = followRepository.countFollowersByUserId(userId);
+            followingCount = followRepository.countFollowingByUserId(userId);
+            followCacheService.cacheFollowStats(userId, followersCount, followingCount);
+        }
 
         return UserFollowStatsDto.builder()
                 .userId(userId)
@@ -144,7 +200,16 @@ public class FollowServiceImpl implements FollowService {
     @Override
     @Transactional(readOnly = true)
     public boolean isFollowing(UUID followerId, UUID followingId) {
-        return followRepository.existsByFollowerIdAndFollowingId(followerId, followingId);
+        Boolean cached = followCacheService.isCachedFollowing(followerId, followingId);
+        if (cached != null) {
+            return cached;
+        }
+        
+        boolean exists = followRepository.existsByFollowerIdAndFollowingId(followerId, followingId);
+        if (exists) {
+            followCacheService.cacheFollowRelationship(followerId, followingId);
+        }
+        return exists;
     }
 }
 
