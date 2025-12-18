@@ -20,7 +20,7 @@ public class UserEntity {
     @Id
     private UUID id;
 
-    @Column(name = "password_hash", nullable = false)
+    @Column(name = "password_hash", nullable = true)
     private String passwordHash;
 
     private String email;

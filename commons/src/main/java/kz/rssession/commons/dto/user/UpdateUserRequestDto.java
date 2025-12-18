@@ -26,3 +26,4 @@ public class UpdateUserRequestDto {
     private TariffType tariffType;
 }
 
+
