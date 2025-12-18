@@ -30,7 +30,7 @@ public class GatewayConfig {
                 // Profile Service Routes
                 .route("profile-service", r -> r
                         .path("/api/profiles/**")
-                        .uri("http://localhost:8081"))
+                        .uri("http://localhost:8082"))
                 
                 // Post Service Routes
                 .route("post-service", r -> r

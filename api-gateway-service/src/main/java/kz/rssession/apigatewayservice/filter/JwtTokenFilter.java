@@ -8,6 +8,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
@@ -27,12 +28,19 @@ public class JwtTokenFilter implements GlobalFilter, Ordered {
                 .map(SecurityContext::getAuthentication)
                 .filter(Authentication::isAuthenticated)
                 .cast(Authentication.class)
-                .filter(auth -> auth.getPrincipal() instanceof Jwt)
-                .cast(Jwt.class)
-                .map(jwt -> {
+                .filter(auth -> auth.getPrincipal() instanceof Jwt || auth instanceof JwtAuthenticationToken)
+                .map(auth -> {
+                    Jwt jwt;
+                    if (auth instanceof JwtAuthenticationToken) {
+                        jwt = ((JwtAuthenticationToken) auth).getToken();
+                    } else if (auth.getPrincipal() instanceof Jwt) {
+                        jwt = (Jwt) auth.getPrincipal();
+                    } else {
+                        return exchange;
+                    }
+                    
                     ServerHttpRequest request = exchange.getRequest();
                     
-                    // Extract user ID from JWT subject claim
                     String subject = jwt.getClaimAsString(SUBJECT_CLAIM);
                     if (subject != null) {
                         try {

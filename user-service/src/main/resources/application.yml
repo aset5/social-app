@@ -1,7 +1,8 @@
 spring:
   application:
     name: user-service
-
+  main:
+    allow-bean-definition-overriding: true
   datasource:
     url: jdbc:postgresql://localhost:5432/postgres
     username: user
@@ -46,7 +47,7 @@ services:
   user:
     url: http://localhost:8085
   profile:
-    url: http://localhost:8081
+    url: http://localhost:8082
   post:
     url: http://localhost:8082
   notification:
