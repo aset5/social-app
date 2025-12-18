@@ -1,4 +1,4 @@
-package kz.rssession.userservice.service;
+package kz.rssession.userservice.service.impl;
 
 import kz.rssession.commons.dto.user.*;
 import kz.rssession.commons.enums.PreferredContact;
@@ -6,6 +6,8 @@ import kz.rssession.commons.enums.TariffType;
 import kz.rssession.userservice.mapper.UserMapper;
 import kz.rssession.userservice.model.UserEntity;
 import kz.rssession.userservice.repository.UserRepository;
+import kz.rssession.userservice.service.KeycloakService;
+import kz.rssession.userservice.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
