@@ -1,7 +1,7 @@
 package kz.rssession.notificationservice.sender;
 
-import kz.rssession.commons.dto.user.UserContactDto;
+import kz.rssession.commons.dto.user.UserResponseDto;
 
 public interface MessageSender {
-    void send(UserContactDto contact, String message);
+    void send(UserResponseDto user, String message);
 }

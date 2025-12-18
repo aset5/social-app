@@ -1,6 +1,9 @@
 package kz.rssession.userservice.service;
 
 import kz.rssession.commons.dto.user.CreateUserRequestDto;
+import kz.rssession.commons.dto.user.LoginUserRequestDto;
+import kz.rssession.commons.dto.user.LoginResponseDto;
+import kz.rssession.commons.dto.user.RefreshTokenRequestDto;
 import kz.rssession.commons.dto.user.UpdateUserRequestDto;
 import kz.rssession.commons.dto.user.UserResponseDto;
 
@@ -11,6 +14,10 @@ public interface UserService {
 
     UserResponseDto createUser(CreateUserRequestDto request);
 
+    LoginResponseDto loginUser(LoginUserRequestDto request);
+
+    LoginResponseDto refreshToken(RefreshTokenRequestDto request);
+
     UserResponseDto getUserById(UUID userId);
 
     List<UserResponseDto> getAllUsers();
@@ -19,4 +26,5 @@ public interface UserService {
 
     void deleteUser(UUID userId);
 }
+
 
