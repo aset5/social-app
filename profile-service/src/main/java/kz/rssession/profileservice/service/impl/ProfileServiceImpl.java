@@ -96,7 +96,7 @@ public class ProfileServiceImpl implements ProfileService {
             if (!isOwnProfile) {
                 List<UUID> currentUserFollowing = followClient.getFollowing(currentUserId);
                 List<UUID> targetUserFollowing = followClient.getFollowing(targetUserId);
-                
+
                 boolean isFollowing = currentUserFollowing.contains(targetUserId);
                 boolean isFollowedBy = targetUserFollowing.contains(currentUserId);
                 boolean isMutualFollow = isFollowing && isFollowedBy;
@@ -351,11 +351,11 @@ public class ProfileServiceImpl implements ProfileService {
             Set<UUID> currentUserConnections,
             List<UUID> currentUserFollowing,
             List<UUID> currentUserFollowers) {
-        
+
         try {
             List<UUID> candidateFollowing = followClient.getFollowing(candidate.getUserId());
             List<UUID> candidateFollowers = followClient.getFollowers(candidate.getUserId());
-            
+
             Set<UUID> candidateConnections = new HashSet<>(candidateFollowing);
             candidateConnections.addAll(candidateFollowers);
 
@@ -372,8 +372,8 @@ public class ProfileServiceImpl implements ProfileService {
             int commonFollowingCount = commonFollowing.size();
 
             int recommendationScore = (mutualConnectionsCount * 10) +
-                                     (commonFollowersCount * 5) +
-                                     (commonFollowingCount * 3);
+                    (commonFollowersCount * 5) +
+                    (commonFollowingCount * 3);
 
             if (recommendationScore == 0) {
                 return null;
@@ -397,7 +397,7 @@ public class ProfileServiceImpl implements ProfileService {
                     .build();
 
         } catch (Exception e) {
-            log.warn("Error calculating recommendation score for user {}: {}", 
+            log.warn("Error calculating recommendation score for user {}: {}",
                     candidate.getUserId(), e.getMessage());
             return null;
         }

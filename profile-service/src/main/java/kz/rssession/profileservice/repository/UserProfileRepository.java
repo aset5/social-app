@@ -4,6 +4,7 @@ import kz.rssession.profileservice.model.UserProfileEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -17,5 +18,7 @@ public interface UserProfileRepository extends JpaRepository<UserProfileEntity, 
     boolean existsByUserId(UUID userId);
 
     boolean existsByUsername(String username);
+
+    List<UserProfileEntity> findByUserIdIn(List<UUID> userIds);
 }
 
