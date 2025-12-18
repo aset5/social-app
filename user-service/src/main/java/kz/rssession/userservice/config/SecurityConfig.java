@@ -16,9 +16,6 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        log.info("Configuring SecurityFilterChain for user-service");
-        log.info("Public paths: /api/users, /api/users/**, /api/auth/**, /actuator/**");
-        
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session
@@ -26,14 +23,21 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> {
                     log.info("Configuring authorization rules");
                     auth
-                        .requestMatchers("/api/users", "/api/users/**").permitAll()
-                        .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/actuator/**").permitAll()
-                        .anyRequest().authenticated();
-                })
-                .oauth2ResourceServer(AbstractHttpConfigurer::disable);
+                            .requestMatchers("/api/users", "/api/users/login", "/api/users/refresh").permitAll()
+                            .requestMatchers("/api/users/{userId}").permitAll()
+                            .requestMatchers("/api/auth/**").permitAll()
+                            .requestMatchers("/actuator/**").permitAll()
 
-        log.info("SecurityFilterChain configured successfully");
+                            .requestMatchers("/api/users/follows/**").authenticated()
+                            .anyRequest().authenticated();
+                })
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .jwt(jwt -> {
+                            log.info("OAuth2 Resource Server JWT configuration enabled");
+                        })
+                );
+
+        log.info("SecurityFilterChain configured successfully with OAuth2 Resource Server");
         return http.build();
     }
 }
