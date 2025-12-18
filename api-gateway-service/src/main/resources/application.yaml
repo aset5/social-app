@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: api-gateway-service
+
+  cloud:
+    gateway:
+      globals:
+        cors-configurations:
+          '[/**]':
+            allowed-origins: "*"
+            allowed-methods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+              - PATCH
+            allowed-headers: "*"
+            exposed-headers:
+              - X-User-Id
+            allow-credentials: false
+            max-age: 3600
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9090/realms/social-realm
+          jwk-set-uri: http://localhost:9090/realms/social-realm/protocol/openid-connect/certs
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always

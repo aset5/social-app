@@ -1,4 +1,8 @@
 databaseChangeLog:
   - include:
       file: db/changelog/changeset/001-create-users.sql
+  - include:
+      file: db/changelog/changeset/002-make-password-hash-nullable.sql
+  - include:
+      file: db/changelog/changeset/003-create-user-follows.sql
 
